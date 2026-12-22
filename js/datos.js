@@ -1,6 +1,6 @@
 /* Datos del juego: atributos, habilidades, culturas, equipo, estados, modelos rápidos. */
 const ATR = {
- FUE:{n:'Fuerza',d:'Potencia y aguante. Da salud, carga y golpes contundentes.',f:'fis'},
+ FUE:{n:'Fuerza',d:'Músculo y aguante. Da salud, carga y golpes contundentes.',f:'fis'},
  VEL:{n:'Velocidad',d:'Rapidez y destreza. Decide cuánto te mueves.',f:'fis'},
  INT:{n:'Intelecto',d:'Ingenio y memoria. Cada punto te da una pericia.',f:'cog'},
  VOL:{n:'Voluntad',d:'Determinación. Da concentración y mejor recuperación.',f:'cog'},

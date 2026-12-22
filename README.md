@@ -35,14 +35,15 @@ En el navegador de cada persona (`localStorage`). Nada sale de su equipo. Para p
 |---|---|
 | `js/talentos.js` | Caminos, cantores, órdenes, potencias y todos los talentos |
 | `js/datos.js` | Habilidades, culturas, equipo, estados y personajes rápidos |
+| `js/glosario.js`, `js/aprender.js` | Explicaciones emergentes, glosario y tutorial |
 | `js/test.js` | Preguntas del test y textos de Roshar |
 | `js/nucleo.js` | Reglas y cálculos |
 | `js/creador.js`, `js/ficha.js`, `js/vistas.js` | Pantallas |
 | `css/estilos.css` | Colores y diseño |
-| `img/portada.svg` | Ilustración de la portada |
+| `img/` | Ilustraciones y esferas |
 
 ## Aviso
 
 Proyecto de fans, gratuito y no oficial. No está afiliado a Dragonsteel Entertainment, Brotherwise Games ni Devir. No incluye textos ni ilustraciones de los libros: los resúmenes son propios y remiten a la página del manual, que hace falta para jugar. No subas los PDF al repositorio.
 
-Tipografías: Texturina y Alegreya Sans, con licencia SIL OFL.
+Tipografías: Alegreya y Alegreya Sans, con licencia SIL OFL.

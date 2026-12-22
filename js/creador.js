@@ -9,7 +9,6 @@ const ICO={
  guerrero:'<path d="M12 3l8 3c0 7-2 12-8 15C6 18 4 13 4 6zM12 3v18M4.5 10h15"/>',lider:'<path d="M6 22V3M6 4h13l-3 4.5L19 13H6"/>',
  cantor:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'};
 const ico=(k,cl='')=>`<svg class="ico ${cl}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
-const gema=(col,cl='')=>`<svg class="gema ${cl}" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 1l17 13-5 25-12 8-12-8L3 14z" fill="${col}"/><path d="M20 1l17 13-17 6z" fill="#fff" opacity=".38"/><path d="M20 1L3 14l17 6z" fill="#fff" opacity=".18"/><path d="M20 20l17-6-5 25-12 8z" fill="#000" opacity=".16"/></svg>`;
 const opc=(l,v,vacio)=>(vacio!==undefined?`<option value="">${esc(vacio)}</option>`:'')+l.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const puntos=(n,m,g=0)=>`<span class="pips" aria-hidden="true">${Array.from({length:m},(_,i)=>`<i class="${i<n?(i<g?'fijo':'si'):''}"></i>`).join('')}</span>`;
 
@@ -21,7 +20,7 @@ function vCrear(){
   if(!B){const b=almacen.leer('borrador',null);if(b&&b.c){B=sanear(b.c);paso=Math.min(7,Math.max(0,b.p|0))}else B=nuevoPJ()}
   const f=revisar(B);
   return `<div class="crear"><header class="cab"><div class="ancho">
-   <p class="miga">Paso ${paso+1} de 8</p><h1>${PASOS[paso]}</h1><p>${SUB[paso]}</p></div></header>
+   <p class="miga">Paso ${paso+1} de 8</p><h1>${PASOS[paso]}</h1><p>${SUB[paso]}</p>${ayudas?'<p class="truco nog"><b>¿Una palabra no te suena?</b> Pasa el cursor o toca las que tienen <span>puntitos debajo</span>.</p>':''}</div></header>
   <nav class="pasos" aria-label="Pasos"><div class="ancho">${PASOS.map((p,i)=>`<button data-a="paso" data-n="${i}" ${i===paso?'aria-current="step"':''} class="${i<7&&!f[i].length?'hecho':''}"><b>${i+1}</b>${p}</button>`).join('')}</div></nav>
   <div class="ancho dos"><div class="cuerpo">${[pOrigen,pCamino,pAtributos,pHabilidades,pTalentos,pEquipo,pHistoria,pResumen][paso](f)}</div>${lateral(f)}</div>
   <div class="barra"><div class="ancho"><button class="btn plano" data-a="paso" data-n="${paso-1}" ${paso?'':'disabled'}>Atrás</button>
@@ -30,10 +29,11 @@ function vCrear(){
 }
 function lateral(){
   const K=calc(B),k=B.camino&&CAMINOS[B.camino];
-  return `<aside class="lado" style="--c:${k?k.color:'#3a1546'}"><div class="ficita"><div class="ficita-cab">${k?ico(B.camino):''}<div><strong>${esc(B.nombre)||'Sin nombre'}</strong><span>${k?k.n+', ':''}nivel ${B.nivel}</span></div></div>
+  return `<aside class="lado" style="--c:${k?k.color:'#12404f'}"><div class="ficita"><div class="ficita-cab">${k?ico(B.camino):''}<div><strong>${esc(B.nombre)||'Sin nombre'}</strong><span>${k?k.n+', ':''}nivel ${B.nivel}</span></div></div>
   <dl class="mini"><div><dt>Salud</dt><dd>${K.sal}</dd></div><div><dt>Concentración</dt><dd>${K.conc}</dd></div>${K.inv?`<div><dt>Investidura</dt><dd>${K.inv}</dd></div>`:''}<div><dt>Defensa física</dt><dd>${K.d.fis}</dd></div><div><dt>Defensa cognitiva</dt><dd>${K.d.cog}</dd></div><div><dt>Defensa espiritual</dt><dd>${K.d.esp}</dd></div><div><dt>Desvío</dt><dd>${K.desv}</dd></div><div><dt>Movimiento</dt><dd>${m2(K.mov)} m</dd></div></dl>
   ${misTal(B).length?`<h3>Talentos</h3><ul>${misTal(B).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
-  <label class="check"><input type="checkbox" data-i="libre" ${B.libre?'checked':''}> Modo libre</label><small>Sin límites de puntos ni requisitos. Para copiar una ficha que ya tenías.</small></div></aside>`;
+  <label class="check"><input type="checkbox" data-i="libre" ${B.libre?'checked':''}> Modo libre</label><small>Sin límites de puntos ni requisitos. Para copiar una ficha que ya tenías.</small>
+  <label class="check"><input type="checkbox" data-i="ayudas" ${ayudas?'checked':''}> Explicar los términos</label></div></aside>`;
 }
 
 /* --- 1 Origen --- */
@@ -52,8 +52,8 @@ const carta=(a,n,s,col,t,d,x)=>`<button class="carta ${s?'sel':''}" style="--c:$
 
 /* --- 2 Camino --- */
 function pCamino(){
-  return `<div class="caminos">${Object.entries(CAMINOS).map(([id,k])=>`<button class="camino ${B.camino===id?'sel':''}" style="--c:${k.color}" data-a="camino" data-n="${id}" aria-pressed="${B.camino===id}">${ico(id)}<strong>${k.n}</strong><em>${k.lema}</em><span>${k.desc}</span>
-   <small><b>${Object.keys(k.esp).join(', ')}</b><br>Empiezas con ${HAB[k.hab].n} y «${k.core[0]}»: ${k.core[2][0].toLowerCase()+k.core[2].slice(1)}</small></button>`).join('')}</div>
+  return `<div class="caminos">${Object.entries(CAMINOS).map(([id,k])=>`<button class="camino ${B.camino===id?'sel':''}" style="--c:${k.color}" data-a="camino" data-n="${id}" aria-pressed="${B.camino===id}"><img class="esf" src="img/gemas/${id}.webp" alt="" width="300" height="300"><strong>${k.n}</strong><em>${k.lema}</em><span>${k.desc}</span>
+   <small><b>Especialidades: ${Object.keys(k.esp).join(', ').toLowerCase()}</b><br>Empiezas con ${HAB[k.hab].n} y «${k.core[0]}»: ${k.core[2][0].toLowerCase()+k.core[2].slice(1)}</small></button>`).join('')}</div>
   <p class="nota">Más adelante puedes mezclar caminos. ¿Quieres ser Caballero Radiante? Primero necesitas un camino heroico; a partir del nivel 2 podrás vincularte con un spren. ¿Dudas? <a href="#test">Haz el test</a>.</p>`;
 }
 /* --- 3 Atributos --- */
@@ -81,12 +81,12 @@ function vArbol(t,c,vivo){
   const nodo=(x,core)=>{const e=vivo?estadoTal(c,t,x):{s:'info'},auto=vivo&&autos(c).includes(x[0]);
    const f=e.f?`<span class="req">Falta: ${esc(e.f.join(', '))}</span>`:'', pre=!e.f&&!core?[x[3]?textoReq(x[3]):'',!vivo&&x[2]?`el talento ${x[2].split('|').map(p=>`«${p}»`).join(' o ')}`:''].filter(Boolean).join(' y '):'';
    const inn=`<span class="tn"><b>${esc(x[0])}</b><i>${ACT[x[1]]}</i></span><span class="td">${esc(core?x[2]:x[5])}</span>${f||(pre?`<span class="req ok">Requiere ${esc(pre)}</span>`:'')}${!core&&x[4]?`<span class="req dj">Pide en la historia: ${esc(x[4])}</span>`:''}`;
-   return vivo?`<button class="tal ${e.s} ${core?'core':''}" data-a="tal" data-n="${esc(x[0])}" aria-pressed="${e.s==='tengo'}" ${auto||e.s==='cerrado'?'disabled':''}>${inn}</button>`:`<div class="tal info ${core?'core':''}">${inn}</div>`};
+   return vivo?`<button class="tal ${e.s} ${core?'core':''}" data-a="tal" data-n="${esc(x[0])}" aria-pressed="${e.s==='tengo'}" ${auto||e.s==='cerrado'?'aria-disabled="true"':''}>${inn}</button>`:`<div class="tal info ${core?'core':''}">${inn}</div>`};
   // cada talento cuelga del primero de sus padres para leer el orden de arriba abajo
   const rama=r=>{const hijos=p=>r.t.filter(x=>x[2].split('|')[0]===p),raices=r.t.filter(x=>!x[2]||!r.t.some(y=>y[0]===x[2].split('|')[0]));
    const pinta=x=>`<li>${nodo(x)}${hijos(x[0]).length?`<ul>${hijos(x[0]).map(pinta).join('')}</ul>`:''}</li>`;return `<ul class="arb">${raices.map(pinta).join('')}</ul>`};
   const core=t.core.length===3||typeof t.core[3]==='object'?[t.core[0],t.core[1],t.core[2],'','','']:t.core;
-  const nodoCore=()=>{if(!vivo) return nodo([t.core[0],t.core[1],t.core[2]],1); const x=[...core],e=tiene(c,t.core[0])?{s:'tengo'}:{s:'libre'};return `<button class="tal core ${e.s}" data-a="tal" data-n="${esc(x[0])}" aria-pressed="${e.s==='tengo'}" ${autos(c).includes(x[0])?'disabled':''}><span class="tn"><b>${esc(x[0])}</b><i>${ACT[x[1]]}</i></span><span class="td">${esc(x[2])}</span></button>`};
+  const nodoCore=()=>{if(!vivo) return nodo([t.core[0],t.core[1],t.core[2]],1); const x=[...core],e=tiene(c,t.core[0])?{s:'tengo'}:{s:'libre'};return `<button class="tal core ${e.s}" data-a="tal" data-n="${esc(x[0])}" aria-pressed="${e.s==='tengo'}" ${autos(c).includes(x[0])?'aria-disabled="true"':''}><span class="tn"><b>${esc(x[0])}</b><i>${ACT[x[1]]}</i></span><span class="td">${esc(x[2])}</span></button>`};
   return `<div class="arbol" style="--c:${t.color}"><div class="arbol-core">${nodoCore()}</div><div class="ramas">${Object.entries(t.ramas).map(([n,r])=>`<section><h3>${esc(n)}</h3><p>${esc(r.d)}</p>${rama(r)}</section>`).join('')}</div><p class="nota">Resúmenes propios. Regla completa: manual, pág. ${t.pag}.</p></div>`;
 }
 function pTalentos(){
@@ -155,6 +155,7 @@ ACC.masMeta=()=>{B.metas.push({t:'',h:0});cambio()};
 ACC.quitaMeta=d=>{B.metas.splice(+d.n,1);cambio()};
 ACC.ideaMeta=()=>{const m=B.metas.find(x=>!x.t.trim()),t=azar(METAS.filter(x=>!B.metas.some(y=>y.t===x)));m?m.t=t:B.metas.push({t,h:0});cambio()};
 ACC.terminar=()=>{B.est={sal:null,conc:null,inv:null};if(PJS.guardar(B)){const id=B.id;B=null;paso=0;try{localStorage.removeItem('roshar.borrador')}catch{}avisar('Personaje guardado en este navegador.');ir('ficha-'+id)}};
+INP.ayudas=(v,d,e)=>{ayudas=e.checked;almacen.poner('ayudas',ayudas);pintar()};
 /* Campos: los de texto no repintan mientras se escribe */
 INP.nivel=v=>{B.nivel=+v;cambio()};INP.libre=(v,d,e)=>{B.libre=e.checked;cambio()};
 INP.nombre=v=>{B.nombre=v;guardaBorrador();return 1};INP.jugador=v=>{B.jugador=v;guardaBorrador();return 1};
